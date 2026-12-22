@@ -225,7 +225,10 @@
         } else {
           // Clear inactive non-collidable visual state
           ctx.save();
-          ctx.globalAlpha = 0.22 + (p.isAnticipating ? p.anticipation * 0.38 : 0);
+          const antPulse = p.isAnticipating ? Math.sin(this.bgTime * 14) : 0;
+          ctx.globalAlpha = 0.22 + (p.isAnticipating ? p.anticipation * 0.38 + antPulse * 0.08 : 0);
+          ctx.shadowColor = color;
+          ctx.shadowBlur = p.isAnticipating ? 6 + antPulse * 4 + p.anticipation * 8 : 0;
           ctx.strokeStyle = color;
           ctx.lineWidth = 1.4;
           ctx.setLineDash([6, 5]);
