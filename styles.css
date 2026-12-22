@@ -98,6 +98,7 @@ body {
   left: 0;
   right: 0;
   padding: 10px 14px;
+  transition: opacity 0.25s ease;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -476,7 +477,7 @@ body {
   backdrop-filter: blur(6px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 30;
 }
 
