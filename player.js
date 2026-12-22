@@ -169,6 +169,17 @@
             0.28,
             200
           );
+          this.particles.emitBurst(
+            this.x + this.w * 0.5,
+            this.y + this.h,
+            4,
+            '#7df9ff',
+            50,
+            140,
+            2.0,
+            0.22,
+            160
+          );
         }
       }
 
@@ -325,16 +336,20 @@
       const cx = this.x + this.w * 0.5;
       const bottomY = this.y + this.h;
       ctx.translate(cx, bottomY);
-      ctx.scale(this.facing * this.scaleX, this.scaleY);
+      const idleBreath = this.animState === 'idle' ? Math.sin(this.animTime * 3.2) : 0;
+      ctx.scale(
+        this.facing * this.scaleX * (1 + idleBreath * 0.025),
+        this.scaleY * (1 - idleBreath * 0.02)
+      );
 
-      const bob = this.animState === 'idle' ? Math.sin(this.animTime * 4.5) * 1.6 : 0;
+      const bob = this.animState === 'idle' ? idleBreath * 1.8 : 0;
       const stride = this.animState === 'run' ? Math.sin(this.animTime * 18) : 0;
       const lean = this.animState === 'run' ? 0.12 : this.animState === 'jump' ? -0.06 : this.animState === 'fall' ? 0.08 : 0;
       ctx.rotate(lean);
 
       // Subtle glowing outline aura
       ctx.shadowColor = '#00f5ff';
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = this.animState === 'idle' ? 14 + idleBreath * 3 : 14;
 
       // Legs
       ctx.strokeStyle = '#7df9ff';
