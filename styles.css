@@ -552,6 +552,30 @@ body {
   text-shadow: 0 0 10px rgba(255, 59, 127, 0.45);
 }
 
+#screenVictory {
+  background: radial-gradient(circle at 50% 45%, rgba(6, 22, 42, 0.76) 0%, rgba(2, 3, 8, 0.92) 100%);
+}
+
+#screenVictory.active .result-panel {
+  animation: victoryEnter 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+#screenVictory .stat-value {
+  color: #7df9ff;
+  text-shadow: 0 0 12px rgba(0, 245, 255, 0.5);
+}
+
+@keyframes victoryEnter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes panelEnter {
   from {
     opacity: 0;
