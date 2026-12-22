@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PULSE PLATFORM — 2D Rhythm Platformer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Main 2D Stage -->
+    <main class="stage-wrapper" id="stageWrapper">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Pulse Platform 2D Game Canvas"></canvas>
+
+      <!-- Gameplay HUD Overlay -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-card level-pill">
+            <span class="hud-label">SECTOR</span>
+            <span id="hudLevelName" class="hud-value accent-cyan">01 // TRAINING</span>
+          </div>
+          <div class="hud-card cores-card" title="Energy Cores Remaining">
+            <span class="hud-label">CORES</span>
+            <div id="hudCores" class="cores-list">
+              <span class="core-dot active"></span>
+              <span class="core-dot active"></span>
+              <span class="core-dot active"></span>
+            </div>
+          </div>
+          <div id="hudCheckpointBadge" class="hud-card checkpoint-pill hidden">
+            <span class="cp-dot"></span>
+            <span>CHECKPOINT LOCKED</span>
+          </div>
+        </div>
+
+        <!-- Central Rhythm Visualization HUD -->
+        <div class="hud-center rhythm-hud" id="rhythmHud">
+          <div class="rhythm-top-row">
+            <div class="rhythm-stat">
+              <span class="hud-label">BPM</span>
+              <span id="hudBpm" class="hud-value mono">90</span>
+            </div>
+            <div class="beat-orb-wrap">
+              <div id="hudBeatOrb" class="beat-orb">
+                <span id="hudBarBeat" class="beat-orb-num">1</span>
+              </div>
+              <div class="beat-ring" id="hudBeatRing"></div>
+            </div>
+            <div class="rhythm-stat">
+              <span class="hud-label">BEAT</span>
+              <span id="hudBeatTotal" class="hud-value mono">001</span>
+            </div>
+          </div>
+
+          <!-- Beat Countdown Progress Bar -->
+          <div class="beat-countdown-track" title="Time to next beat">
+            <div id="hudBeatProgress" class="beat-countdown-fill"></div>
+          </div>
+
+          <!-- Upcoming Platform Activation Indicators -->
+          <div class="pattern-preview" aria-label="Upcoming platform activation timeline">
+            <div class="pattern-lane">
+              <span class="lane-tag cyan">ALT A</span>
+              <div id="laneAltA" class="lane-pips"></div>
+            </div>
+            <div class="pattern-lane">
+              <span class="lane-tag purple">ALT B</span>
+              <div id="laneAltB" class="lane-pips"></div>
+            </div>
+            <div class="pattern-lane">
+              <span class="lane-tag teal">CONSEC</span>
+              <div id="laneConsec" class="lane-pips"></div>
+            </div>
+            <div class="pattern-lane">
+              <span class="lane-tag gold">3RD</span>
+              <div id="laneThird" class="lane-pips"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right HUD: Score, Combo, Accuracy, Quick Controls -->
+        <div class="hud-right">
+          <div class="hud-card score-card">
+            <div class="score-block">
+              <span class="hud-label">SCORE</span>
+              <span id="hudScore" class="hud-value mono">00000</span>
+            </div>
+            <div class="score-block">
+              <span class="hud-label">COMBO</span>
+              <span id="hudCombo" class="hud-value mono accent-purple">x1</span>
+            </div>
+            <div class="score-block">
+              <span class="hud-label">ACC</span>
+              <span id="hudAccuracy" class="hud-value mono">100%</span>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button id="btnHudMute" class="icon-btn" type="button" title="Toggle Mute (M)" aria-label="Toggle Mute">
+              <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="iconSoundOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <button id="btnHudRestart" class="icon-btn" type="button" title="Instant Restart (R)" aria-label="Restart Level">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+            <button id="btnHudPause" class="icon-btn" type="button" title="Pause (Esc / P)" aria-label="Pause Game">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Touch Controls for Mobile / Tablet -->
+      <div id="touchControls" class="touch-controls hidden" aria-label="Touch Controls">
+        <div class="touch-left">
+          <button id="touchLeft" class="touch-btn" type="button" aria-label="Move Left">◀</button>
+          <button id="touchRight" class="touch-btn" type="button" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button id="touchJump" class="touch-btn jump-btn" type="button" aria-label="Jump">JUMP</button>
+        </div>
+      </div>
+
+      <!-- MAIN MENU OVERLAY -->
+      <section id="screenMainMenu" class="overlay-screen active" role="dialog" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <div class="brand-badge">2D NEON RHYTHM PLATFORMER</div>
+          <h1 class="game-title">
+            <span class="title-pulse">PULSE</span>
+            <span class="title-platform">PLATFORM</span>
+          </h1>
+          <p class="menu-subtitle">
+            Read the beat. Anticipate the pulse. Leap across neon platforms synchronized to the rhythm.
+          </p>
+
+          <div class="menu-buttons">
+            <button id="btnPlay" class="btn btn-primary btn-lg" type="button">
+              <span class="btn-glow"></span>
+              PLAY NOW
+            </button>
+            <button id="btnLevelSelect" class="btn btn-secondary" type="button">LEVEL SELECT</button>
+            <button id="btnMainSettings" class="btn btn-secondary" type="button">SETTINGS</button>
+          </div>
+
+          <div class="controls-strip">
+            <div class="key-hint"><kbd>A</kbd><kbd>D</kbd> or <kbd>◀</kbd><kbd>▶</kbd> Move</div>
+            <div class="key-hint"><kbd>SPACE</kbd> / <kbd>W</kbd> / <kbd>▲</kbd> Jump (Hold for height)</div>
+            <div class="key-hint"><kbd>R</kbd> Quick Restart</div>
+            <div class="key-hint"><kbd>P</kbd> / <kbd>ESC</kbd> Pause</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECT OVERLAY -->
+      <section id="screenLevelSelect" class="overlay-screen" role="dialog" aria-label="Level Selection">
+        <div class="panel wide-panel">
+          <div class="panel-header">
+            <span class="brand-badge">SECTOR SELECTION</span>
+            <h2>CHOOSE YOUR LEVEL</h2>
+          </div>
+
+          <div class="level-cards">
+            <article class="level-card" data-level="0">
+              <div class="level-card-top">
+                <span class="level-tag cyan">LEVEL 01</span>
+                <span class="level-bpm">90 BPM</span>
+              </div>
+              <h3>TRAINING GRID</h3>
+              <p>Learn the rhythm pulse mechanic on wide, forgiving neon platforms with a safe checkpoint and zero moving hazards.</p>
+              <ul class="level-meta">
+                <li><strong>Patterns:</strong> Alternating, Consecutive, 2nd &amp; 3rd Beat</li>
+                <li><strong>Best Score:</strong> <span id="bestScore0">0</span></li>
+                <li><strong>Best Grade:</strong> <span id="bestGrade0" class="grade-pill">—</span></li>
+              </ul>
+              <button id="btnStartLevel1" class="btn btn-primary" type="button">LAUNCH LEVEL 1</button>
+            </article>
+
+            <article class="level-card" data-level="1">
+              <div class="level-card-top">
+                <span class="level-tag purple">LEVEL 02</span>
+                <span class="level-bpm">120 BPM</span>
+              </div>
+              <h3>CYBER CHALLENGE</h3>
+              <p>Faster tempo, narrower platforms, delayed &amp; multi-beat intervals, plus horizontally, vertically, and rotating hazards.</p>
+              <ul class="level-meta">
+                <li><strong>Patterns:</strong> All Pulse Patterns + Moving Obstacles</li>
+                <li><strong>Best Score:</strong> <span id="bestScore1">0</span></li>
+                <li><strong>Best Grade:</strong> <span id="bestGrade1" class="grade-pill">—</span></li>
+              </ul>
+              <button id="btnStartLevel2" class="btn btn-accent" type="button">LAUNCH LEVEL 2</button>
+            </article>
+          </div>
+
+          <div class="panel-footer">
+            <button id="btnLevelBack" class="btn btn-ghost" type="button">← BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS OVERLAY -->
+      <section id="screenSettings" class="overlay-screen" role="dialog" aria-label="Settings">
+        <div class="panel settings-panel">
+          <div class="panel-header">
+            <span class="brand-badge">SYSTEM CONFIG</span>
+            <h2>SETTINGS</h2>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="optMusicVol">Music Volume <span id="valMusicVol" class="mono">65%</span></label>
+              <input id="optMusicVol" type="range" min="0" max="100" value="65" />
+            </div>
+
+            <div class="setting-row">
+              <label for="optSfxVol">SFX Volume <span id="valSfxVol" class="mono">80%</span></label>
+              <input id="optSfxVol" type="range" min="0" max="100" value="80" />
+            </div>
+
+            <div class="setting-row toggle-row">
+              <span>Mute All Audio</span>
+              <button id="optMute" class="toggle-btn" type="button" aria-pressed="false">OFF</button>
+            </div>
+
+            <div class="setting-row toggle-row">
+              <span>Screen Shake Effects</span>
+              <button id="optShake" class="toggle-btn active" type="button" aria-pressed="true">ON</button>
+            </div>
+
+            <div class="setting-row toggle-row">
+              <span>Touch Controls Overlay</span>
+              <button id="optTouch" class="toggle-btn" type="button" aria-pressed="false">AUTO</button>
+            </div>
+          </div>
+
+          <div class="panel-footer">
+            <button id="btnSettingsBack" class="btn btn-primary" type="button">SAVE &amp; RETURN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE MENU OVERLAY -->
+      <section id="screenPause" class="overlay-screen" role="dialog" aria-label="Pause Menu">
+        <div class="panel compact-panel">
+          <div class="brand-badge">SIMULATION PAUSED</div>
+          <h2>PAUSED</h2>
+          <p class="muted-note">Beat clock and obstacles are frozen cleanly in sync.</p>
+          <div class="menu-buttons">
+            <button id="btnResume" class="btn btn-primary" type="button">RESUME</button>
+            <button id="btnPauseRestart" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+            <button id="btnPauseSettings" class="btn btn-secondary" type="button">SETTINGS</button>
+            <button id="btnPauseMenu" class="btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VICTORY SCREEN OVERLAY -->
+      <section id="screenVictory" class="overlay-screen" role="dialog" aria-label="Victory Screen">
+        <div class="panel result-panel">
+          <div class="brand-badge cyan">SECTOR CLEARED</div>
+          <h2 id="victoryTitle">LEVEL COMPLETE!</h2>
+          <div class="grade-showcase">
+            <span class="grade-label">PERFORMANCE GRADE</span>
+            <div id="victoryGrade" class="grade-badge">S</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">FINAL SCORE</span>
+              <span id="victoryScore" class="stat-val mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ACCURACY</span>
+              <span id="victoryAccuracy" class="stat-val mono">100%</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">MAX COMBO</span>
+              <span id="victoryMaxCombo" class="stat-val mono">x1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">CLEAR TIME</span>
+              <span id="victoryTime" class="stat-val mono">00.0s</span>
+            </div>
+          </div>
+
+          <div class="menu-buttons row-buttons">
+            <button id="btnVictoryContinue" class="btn btn-primary" type="button">CONTINUE</button>
+            <button id="btnVictoryReplay" class="btn btn-secondary" type="button">REPLAY</button>
+            <button id="btnVictoryMenu" class="btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER SCREEN OVERLAY -->
+      <section id="screenGameOver" class="overlay-screen" role="dialog" aria-label="Game Over Screen">
+        <div class="panel result-panel danger-panel">
+          <div class="brand-badge danger">SIGNAL LOST</div>
+          <h2>GAME OVER</h2>
+          <p id="gameOverReason" class="muted-note">All energy cores depleted. Re-sync and try again!</p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="goScore" class="stat-val mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">ACCURACY</span>
+              <span id="goAccuracy" class="stat-val mono">0%</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">MAX COMBO</span>
+              <span id="goMaxCombo" class="stat-val mono">x1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">BEATS SURVIVED</span>
+              <span id="goBeats" class="stat-val mono">0</span>
+            </div>
+          </div>
+
+          <div class="menu-buttons row-buttons">
+            <button id="btnGoRestart" class="btn btn-primary" type="button">RESTART LEVEL</button>
+            <button id="btnGoContinue" class="btn btn-secondary" type="button">CONTINUE FROM CHECKPOINT</button>
+            <button id="btnGoMenu" class="btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Core Scripts (ordered for file:// & http:// compatibility) -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/rhythm.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/obstacles.js"></script>
+  <script defer src="js/player.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
