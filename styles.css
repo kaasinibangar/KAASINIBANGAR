@@ -3,8 +3,8 @@
    ========================================================= */
 
 :root {
-  --bg-deep: #030611;
-  --bg-navy: #070d20;
+  --bg-deep: #010205;
+  --bg-navy: #040710;
   --panel-bg: rgba(9, 15, 36, 0.86);
   --panel-border: rgba(0, 245, 255, 0.28);
   --cyan: #00f5ff;
@@ -33,7 +33,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 25%, #0c1738 0%, var(--bg-deep) 70%);
+  background: radial-gradient(circle at 50% 25%, #070e22 0%, var(--bg-deep) 72%);
   color: var(--text-main);
   font-family: var(--font-sans);
 }
