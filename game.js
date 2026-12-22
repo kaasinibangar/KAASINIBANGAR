@@ -588,6 +588,7 @@ js / audio.jsjs / audio.js(function (global) {
           this.audio.playJump();
         }
         if (moveRes.landedPlatform) {
+          this._triggerScreenShake(0.08, 2.5);
           this._handlePlatformLanding(moveRes.landedPlatform);
         }
 
@@ -600,6 +601,7 @@ js / audio.jsjs / audio.js(function (global) {
             this.checkpointReached = true;
             this.score += 250;
             this.audio.playCheckpoint();
+            this._triggerScreenShake(0.14, 4.5);
             this.particles.emitBurst(cp.x, cp.y, 20, '#14f195', 50, 210, 3.5, 0.5, 180);
             this.particles.emitBurst(cp.x, cp.y - 10, 10, '#ffffff', 40, 160, 2.4, 0.38, 140);
             this.player.scaleX = 0.86;
@@ -787,6 +789,7 @@ js / audio.jsjs / audio.js(function (global) {
         const grade = this._computeGrade(acc);
 
         this.audio.playVictory();
+        this._triggerScreenShake(0.2, 6);
         this.particles.emitBurst(this.currentLevel.goal.x, this.currentLevel.goal.y, 34, '#00f5ff', 60, 320, 4, 0.7, 160);
         this.particles.emitBurst(this.currentLevel.goal.x, this.currentLevel.goal.y, 18, '#b84dff', 50, 260, 3.2, 0.55, 130);
         this.particles.emitBurst(this.currentLevel.goal.x, this.currentLevel.goal.y, 12, '#ffffff', 40, 200, 2.4, 0.45, 100);
