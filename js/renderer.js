@@ -93,11 +93,11 @@
       const C = Pulse.CONSTANTS;
       const pulse = clock ? clock.beatPulseAlpha : 0;
 
-      // Deep navy-black backdrop
+      // Cleaner, higher-contrast deep obsidian backdrop
       const grad = ctx.createLinearGradient(0, 0, 0, C.HEIGHT);
-      grad.addColorStop(0, '#030612');
-      grad.addColorStop(0.6, '#071029');
-      grad.addColorStop(1, '#0b0a22');
+      grad.addColorStop(0, '#010205');
+      grad.addColorStop(0.6, '#040710');
+      grad.addColorStop(1, '#060a14');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, C.WIDTH, C.HEIGHT);
 
