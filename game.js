@@ -604,6 +604,7 @@ js / audio.jsjs / audio.js(function (global) {
             this._triggerScreenShake(0.14, 4.5);
             this.particles.emitBurst(cp.x, cp.y, 20, '#14f195', 50, 210, 3.5, 0.5, 180);
             this.particles.emitBurst(cp.x, cp.y - 10, 10, '#ffffff', 40, 160, 2.4, 0.38, 140);
+            this.particles.emitBurst(cp.x, cp.y - 14, 12, '#00f5ff', 30, 140, 2.8, 0.48, -60);
             this.player.scaleX = 0.86;
             this.player.scaleY = 1.18;
             this.particles.spawnFloatingText(cp.x, cp.y - 34, 'CHECKPOINT +250!', '#14f195');
