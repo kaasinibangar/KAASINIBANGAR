@@ -539,6 +539,19 @@ body {
   box-shadow: 0 0 28px rgba(255, 59, 127, 0.22), 0 16px 42px rgba(0, 0, 0, 0.72);
 }
 
+#screenGameOver {
+  background: radial-gradient(circle at 50% 45%, rgba(28, 6, 18, 0.78) 0%, rgba(2, 3, 8, 0.94) 100%);
+}
+
+#screenGameOver.active .danger-panel {
+  animation: panelEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#screenGameOver .stat-value {
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(255, 59, 127, 0.45);
+}
+
 @keyframes panelEnter {
   from {
     opacity: 0;
