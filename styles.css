@@ -656,6 +656,12 @@ body {
   transform: translateY(1px) scale(0.975);
 }
 
+.btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 .btn-lg {
   padding: 14px 26px;
   font-size: 1rem;
