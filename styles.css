@@ -139,14 +139,17 @@ body {
 .hud-label {
   font-size: 0.62rem;
   letter-spacing: 0.12em;
-  color: var(--text-muted);
+  color: #c6ecff;
   font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 .hud-value {
   font-size: 0.9rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(0, 245, 255, 0.35);
 }
 
 /* Cores */
@@ -361,6 +364,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+}
+
+.score-block .hud-value {
+  color: #7df9ff;
+  text-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
 }
 
 .score-pop {
