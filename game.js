@@ -723,6 +723,11 @@ js / audio.jsjs / audio.js(function (global) {
         this.player.triggerDeath();
         this.audio.playHit();
         this._triggerScreenShake(0.26, 9);
+        this.beatFlash = 0.9;
+        const px = this.player.x + this.player.w * 0.5;
+        const py = this.player.y + this.player.h * 0.5;
+        this.particles.emitBurst(px, py, 20, '#ff3b7f', 70, 260, 3.6, 0.45, 220);
+        this.particles.emitBurst(px, py, 10, '#ffffff', 50, 180, 2.4, 0.3, 180);
         this._updateAllHud(false);
         this.pendingRespawn = true;
       }
