@@ -372,12 +372,12 @@ body {
 }
 
 .score-pop {
-  animation: scoreBump 0.2s ease-out;
+  animation: scoreBump 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes scoreBump {
   0% { transform: scale(1); }
-  50% { transform: scale(1.2); color: #ffffff; }
+  45% { transform: scale(1.24) translateY(-2px); color: #ffffff; text-shadow: 0 0 14px rgba(0, 245, 255, 0.85); }
   100% { transform: scale(1); }
 }
 
