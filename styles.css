@@ -120,8 +120,8 @@ body {
 
 .hud-card {
   background: rgba(6, 11, 28, 0.78);
-  border: 1px solid rgba(0, 245, 255, 0.24);
-  border-radius: 10px;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
   padding: 6px 11px;
   backdrop-filter: blur(8px);
   display: flex;
@@ -204,7 +204,7 @@ body {
 /* Central Rhythm Visualization HUD */
 .rhythm-hud {
   background: rgba(6, 11, 28, 0.82);
-  border: 1px solid rgba(184, 77, 255, 0.35);
+  border: 1px solid var(--panel-border);
   border-radius: 12px;
   padding: 6px 14px 8px;
   backdrop-filter: blur(8px);
@@ -505,7 +505,7 @@ body {
   max-width: 540px;
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 28px 30px;
   box-shadow:
     0 0 36px rgba(0, 245, 255, 0.14),
