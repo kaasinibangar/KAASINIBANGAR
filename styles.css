@@ -695,16 +695,16 @@ body {
 }
 
 .btn-secondary {
-  background: rgba(16, 27, 62, 0.85);
-  color: var(--text-main);
-  border-color: rgba(0, 245, 255, 0.3);
+  background: rgba(16, 27, 62, 0.72);
+  color: #9fb4d8;
+  border-color: rgba(147, 168, 204, 0.35);
 }
 
 .btn-secondary:hover {
-  color: #ffffff;
-  border-color: var(--cyan);
-  background: rgba(20, 38, 84, 0.95);
-  box-shadow: 0 0 14px rgba(0, 245, 255, 0.22);
+  color: #d8e6ff;
+  border-color: rgba(147, 168, 204, 0.65);
+  background: rgba(20, 38, 84, 0.88);
+  box-shadow: 0 0 12px rgba(147, 168, 204, 0.18);
 }
 
 .btn-secondary:active {
