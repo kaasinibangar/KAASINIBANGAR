@@ -185,18 +185,21 @@
 
         if (p.isActive) {
           ctx.save();
-          // Neon pulse glow on activation
+          // Neon pulse glow on activation, plus smooth warning glow before disappearing
           const pulseBoost = p.pulseTimer > 0 ? p.pulseTimer * 18 : 0;
+          const warnPulse = p.isWarning ? 0.5 + 0.5 * Math.sin(p.warning * Math.PI * 6) : 0;
           ctx.shadowColor = p.isWarning ? '#ffd166' : color;
-          ctx.shadowBlur = 12 + pulseBoost;
+          ctx.shadowBlur = 12 + pulseBoost + (p.isWarning ? 10 * warnPulse : 0);
 
           // Body fill
           ctx.fillStyle = p.solid ? '#0d1b3e' : '#081430';
-          ctx.globalAlpha = Math.max(0.75, p.alphaAnim);
+          ctx.globalAlpha = p.isWarning
+            ? Math.max(0.45, p.alphaAnim * (0.65 + 0.35 * warnPulse))
+            : Math.max(0.75, p.alphaAnim);
           ctx.fillRect(p.x, p.y, p.w, p.h);
 
-          // Glowing top energy bar
-          ctx.fillStyle = p.isWarning && Math.floor(p.warning * 10) % 2 === 0 ? '#ffd166' : color;
+          // Glowing top energy bar (smooth blink warning before disappearing)
+          ctx.fillStyle = p.isWarning && warnPulse > 0.5 ? '#ffd166' : color;
           ctx.fillRect(p.x, p.y, p.w, 4);
 
           // Warning countdown bar when about to deactivate
@@ -208,7 +211,7 @@
 
           // Outline
           ctx.strokeStyle = p.isWarning ? '#ffd166' : color;
-          ctx.lineWidth = p.pulseTimer > 0 ? 2.8 : 1.8;
+          ctx.lineWidth = p.pulseTimer > 0 ? 2.8 : p.isWarning ? 2.2 : 1.8;
           ctx.strokeRect(p.x, p.y, p.w, p.h);
 
           // Pattern badge on rhythmic platforms

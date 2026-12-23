@@ -964,12 +964,18 @@
         this.dom.hudBeatTotal.textContent = String(this.clock.totalBeats + 1).padStart(3, '0');
         this.dom.hudBeatProgress.style.width = `${Math.round(this.clock.beatPhase * 100)}%`;
 
-        // Update upcoming 4-beat preview lanes
+        // Update upcoming 4-beat preview lanes synchronized with Pulse.PATTERNS
         const b = this.clock.totalBeats;
-        this._updateLanePips(this.dom.laneAltA, 'cyan', (beat) => beat % 2 === 0, b);
-        this._updateLanePips(this.dom.laneAltB, 'purple', (beat) => beat % 2 === 1, b);
-        this._updateLanePips(this.dom.laneConsec, 'teal', (beat) => beat % 4 !== 3, b);
-        this._updateLanePips(this.dom.laneThird, 'gold', (beat) => beat % 3 === 0, b);
+        const isPatActive = (patKey, beat) => {
+          const pat = Pulse.PATTERNS && Pulse.PATTERNS[patKey];
+          if (!pat || !pat.period) return true;
+          const cb = ((beat % pat.period) + pat.period) % pat.period;
+          return pat.activeBeats.indexOf(cb) !== -1;
+        };
+        this._updateLanePips(this.dom.laneAltA, 'cyan', (beat) => isPatActive('altA', beat), b);
+        this._updateLanePips(this.dom.laneAltB, 'purple', (beat) => isPatActive('altB', beat), b);
+        this._updateLanePips(this.dom.laneConsec, 'teal', (beat) => isPatActive('consecutive', beat), b);
+        this._updateLanePips(this.dom.laneThird, 'gold', (beat) => isPatActive('everyThird', beat), b);
       }
 
       _updateLanePips(container, colorClass, predicate, currentBeat) {

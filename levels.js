@@ -8,7 +8,7 @@
       id: 0,
       code: '01 // TRAINING',
       name: 'TRAINING GRID',
-      bpm: 70,
+      bpm: (Pulse.CONSTANTS.PULSE_TIMING && Pulse.CONSTANTS.PULSE_TIMING.LEVEL_BPM[0]) || 45,
       spawn: { x: 75, y: 560 },
       checkpoint: { x: 1135, y: 356, respawnX: 1110, respawnY: 352 },
       goal: { x: 125, y: 125, radius: 28 },
@@ -41,12 +41,12 @@
       id: 1,
       code: '02 // CHALLENGE',
       name: 'CYBER CHALLENGE',
-      bpm: 95,
+      bpm: (Pulse.CONSTANTS.PULSE_TIMING && Pulse.CONSTANTS.PULSE_TIMING.LEVEL_BPM[1]) || 60,
       spawn: { x: 68, y: 565 },
       checkpoint: { x: 1110, y: 396, respawnX: 1085, respawnY: 392 },
       goal: { x: 84, y: 122, radius: 28 },
       hints: [
-        { x: 140, y: 560, text: '120 BPM • WATCH OBSTACLE TELEGRAPHS', color: '#b84dff' },
+        { x: 140, y: 560, text: '60 BPM • WATCH OBSTACLE TELEGRAPHS', color: '#b84dff' },
         { x: 1110, y: 336, text: 'CHECKPOINT ZONE • ASCEND WITH PRECISION', color: '#14f195' },
       ],
       platforms: [

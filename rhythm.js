@@ -16,9 +16,12 @@
     }
 
     setBpm(bpm) {
-      const prevDuration = this.beatDuration || 60 / 90;
+      const PT = Pulse.CONSTANTS.PULSE_TIMING;
+      const minBpm = PT ? PT.MIN_BPM : 20;
+      const maxBpm = PT ? PT.MAX_BPM : 240;
+      const prevDuration = this.beatDuration || 60 / 45;
       const currentBeats = this.elapsed / prevDuration;
-      this.bpm = Math.max(30, Math.min(240, bpm));
+      this.bpm = Math.max(minBpm, Math.min(maxBpm, bpm));
       this.beatDuration = 60 / this.bpm;
       if (this.elapsed > 0) {
         this.elapsed = currentBeats * this.beatDuration;
@@ -86,13 +89,17 @@
       const isActive = activeBeats.indexOf(cycleBeat) !== -1;
       const isNextActive = activeBeats.indexOf(nextCycleBeat) !== -1;
 
-      // Warning during last 32% of final active beat before turning off
-      const isWarning = isActive && !isNextActive && phase >= 0.68;
-      const warning = isWarning ? (phase - 0.68) / 0.32 : 0;
+      const PT = Pulse.CONSTANTS.PULSE_TIMING || {};
+      const warnThresh = PT.WARNING_THRESHOLD !== undefined ? PT.WARNING_THRESHOLD : 0.5;
+      const antThresh = PT.ANTICIPATION_THRESHOLD !== undefined ? PT.ANTICIPATION_THRESHOLD : 0.45;
 
-      // Anticipation during last 50% of inactive beat right before activating
-      const isAnticipating = !isActive && isNextActive && phase >= 0.5;
-      const anticipation = isAnticipating ? (phase - 0.5) / 0.5 : 0;
+      // Warning before turning off
+      const isWarning = isActive && !isNextActive && phase >= warnThresh;
+      const warning = isWarning ? (phase - warnThresh) / (1 - warnThresh) : 0;
+
+      // Anticipation before activating
+      const isAnticipating = !isActive && isNextActive && phase >= antThresh;
+      const anticipation = isAnticipating ? (phase - antThresh) / (1 - antThresh) : 0;
 
       let beatsUntilActive = 0;
       if (!isActive) {
@@ -134,22 +141,9 @@
   }
 
   /**
-   * Standard pattern presets used by platforms & HUD preview lanes.
+   * Standard pattern presets sourced from centralized PULSE_TIMING config.
    */
-  Pulse.PATTERNS = {
-    always: { type: 'always', label: 'SOLID', colorKey: 'safe' },
-    altA: { type: 'alternating', period: 2, activeBeats: [0], label: 'ODD (1,3)', colorKey: 'cyan' },
-    altB: { type: 'alternating', period: 2, activeBeats: [1], label: 'EVEN (2,4)', colorKey: 'purple' },
-    altSlowA: { type: 'alternating', period: 4, activeBeats: [0, 1], label: '2-BEAT A', colorKey: 'cyan' },
-    altSlowB: { type: 'alternating', period: 4, activeBeats: [2, 3], label: '2-BEAT B', colorKey: 'purple' },
-    consecutive: { type: 'consecutive', period: 4, activeBeats: [0, 1, 2], label: '3-ON / 1-OFF', colorKey: 'teal' },
-    consecutive2: { type: 'consecutive', period: 3, activeBeats: [0, 1], label: '2-ON / 1-OFF', colorKey: 'teal' },
-    delayed: { type: 'delayed', period: 4, activeBeats: [1, 2], phaseOffset: 0.35, label: 'DELAYED', colorKey: 'purple' },
-    everySecondA: { type: 'every_second', period: 2, activeBeats: [0], label: 'EVERY 2ND', colorKey: 'cyan' },
-    everySecondB: { type: 'every_second', period: 2, activeBeats: [1], label: 'EVERY 2ND B', colorKey: 'purple' },
-    everyThird: { type: 'every_third', period: 3, activeBeats: [0], label: 'EVERY 3RD', colorKey: 'gold' },
-    everyThirdLong: { type: 'every_third', period: 3, activeBeats: [0, 1], label: '2/3 BEAT', colorKey: 'gold' },
-  };
+  Pulse.PATTERNS = (Pulse.CONSTANTS.PULSE_TIMING && Pulse.CONSTANTS.PULSE_TIMING.PATTERNS) || {};
 
   Pulse.BeatClock = BeatClock;
 })(window);
