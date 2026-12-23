@@ -30,8 +30,9 @@
         this.timedLandings = 0;
         this.checkpointReached = false;
         this.levelTime = 0;
-        this.timeRemaining = C.LEVEL_TIME_LIMIT;
-        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        const limit = this._getLevelDuration();
+        this.timeRemaining = limit;
+        this.lastDisplayedSecond = limit;
         this.isTimeUp = false;
         this.lastScoredPlatformId = null;
         this.pendingRespawn = false;
@@ -79,6 +80,7 @@
           muted: false,
           screenShake: true,
           touchMode: 'auto', // auto | on | off
+          levelDuration: Pulse.CONSTANTS.LEVEL_TIME_LIMIT,
           records: {
             0: { score: 0, grade: '—' },
             1: { score: 0, grade: '—' },
@@ -145,6 +147,8 @@
           valMusicVol: $('valMusicVol'),
           optSfxVol: $('optSfxVol'),
           valSfxVol: $('valSfxVol'),
+          optTimeLimit: $('optTimeLimit'),
+          valTimeLimit: $('valTimeLimit'),
           optMute: $('optMute'),
           optShake: $('optShake'),
           optTouch: $('optTouch'),
@@ -190,6 +194,15 @@
         });
         this.dom.optSfxVol.addEventListener('input', (e) => {
           this.saveData.sfxVol = Number(e.target.value);
+          this._applySettingsToAudioAndUi();
+          this._persistSaveData();
+        });
+        this.dom.optTimeLimit.addEventListener('input', (e) => {
+          this.saveData.levelDuration = Number(e.target.value);
+          if (this.state === 'playing' || this.state === 'paused') {
+            this.timeRemaining = Math.min(this.timeRemaining, this.saveData.levelDuration);
+            this._updateTimerHud(false);
+          }
           this._applySettingsToAudioAndUi();
           this._persistSaveData();
         });
@@ -353,6 +366,9 @@
         this.dom.valMusicVol.textContent = `${s.musicVol}%`;
         this.dom.optSfxVol.value = s.sfxVol;
         this.dom.valSfxVol.textContent = `${s.sfxVol}%`;
+        const duration = Number(s.levelDuration) || Pulse.CONSTANTS.LEVEL_TIME_LIMIT;
+        this.dom.optTimeLimit.value = duration;
+        this.dom.valTimeLimit.textContent = `${duration}s`;
 
         this.dom.optMute.textContent = s.muted ? 'ON' : 'OFF';
         this.dom.optMute.classList.toggle('active', s.muted);
@@ -449,8 +465,9 @@
         this.timedLandings = 0;
         this.checkpointReached = false;
         this.levelTime = 0;
-        this.timeRemaining = C.LEVEL_TIME_LIMIT;
-        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        const limit = this._getLevelDuration();
+        this.timeRemaining = limit;
+        this.lastDisplayedSecond = limit;
         this.isTimeUp = false;
         this.lastScoredPlatformId = null;
         this.pendingRespawn = false;
@@ -470,8 +487,9 @@
         const C = Pulse.CONSTANTS;
         this.cores = C.STARTING_CORES;
         this.combo = 1;
-        this.timeRemaining = C.LEVEL_TIME_LIMIT;
-        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        const limit = this._getLevelDuration();
+        this.timeRemaining = limit;
+        this.lastDisplayedSecond = limit;
         this.isTimeUp = false;
         this.pendingRespawn = false;
         this.accumulator = 0;
@@ -865,7 +883,7 @@
         if (reason === 'timeup') {
           this.dom.gameOverBadge.textContent = 'TIME EXPIRED';
           this.dom.gameOverTitle.textContent = 'TIME UP!';
-          this.dom.gameOverReason.textContent = '60-second timer reached 0. Re-sync and try again!';
+          this.dom.gameOverReason.textContent = `${this._getLevelDuration()}-second timer reached 0. Re-sync and try again!`;
         } else {
           this.dom.gameOverBadge.textContent = 'SIGNAL LOST';
           this.dom.gameOverTitle.textContent = 'GAME OVER';
@@ -945,6 +963,11 @@
           const active = predicate(currentBeat + i);
           pips[i].className = `lane-pip ${i === 0 ? 'now ' : ''}${active ? `on ${colorClass}` : ''}`;
         }
+      }
+
+      _getLevelDuration() {
+        const val = Number(this.saveData && this.saveData.levelDuration);
+        return Number.isFinite(val) && val >= 15 ? val : Pulse.CONSTANTS.LEVEL_TIME_LIMIT;
       }
 
       _updateTimerHud(animateTick) {
