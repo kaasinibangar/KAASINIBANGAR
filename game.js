@@ -81,6 +81,7 @@
           screenShake: true,
           touchMode: 'auto', // auto | on | off
           levelDuration: Pulse.CONSTANTS.LEVEL_TIME_LIMIT,
+          blinkSpeed: 1.0,
           records: {
             0: { score: 0, grade: '—' },
             1: { score: 0, grade: '—' },
@@ -149,6 +150,8 @@
           valSfxVol: $('valSfxVol'),
           optTimeLimit: $('optTimeLimit'),
           valTimeLimit: $('valTimeLimit'),
+          optBlinkSpeed: $('optBlinkSpeed'),
+          valBlinkSpeed: $('valBlinkSpeed'),
           optMute: $('optMute'),
           optShake: $('optShake'),
           optTouch: $('optTouch'),
@@ -202,6 +205,15 @@
           if (this.state === 'playing' || this.state === 'paused') {
             this.timeRemaining = Math.min(this.timeRemaining, this.saveData.levelDuration);
             this._updateTimerHud(false);
+          }
+          this._applySettingsToAudioAndUi();
+          this._persistSaveData();
+        });
+        this.dom.optBlinkSpeed.addEventListener('input', (e) => {
+          this.saveData.blinkSpeed = Number(e.target.value);
+          if (this.currentLevel) {
+            this.clock.setBpm(this._getEffectiveBpm(this.currentLevel.bpm));
+            this.dom.hudBpm.textContent = String(Math.round(this.clock.bpm));
           }
           this._applySettingsToAudioAndUi();
           this._persistSaveData();
@@ -369,6 +381,9 @@
         const duration = Number(s.levelDuration) || Pulse.CONSTANTS.LEVEL_TIME_LIMIT;
         this.dom.optTimeLimit.value = duration;
         this.dom.valTimeLimit.textContent = `${duration}s`;
+        const speed = this._getBlinkSpeed();
+        this.dom.optBlinkSpeed.value = speed;
+        this.dom.valBlinkSpeed.textContent = `${speed.toFixed(1)}x`;
 
         this.dom.optMute.textContent = s.muted ? 'ON' : 'OFF';
         this.dom.optMute.classList.toggle('active', s.muted);
@@ -413,7 +428,7 @@
       _preparePreviewLevel(index) {
         const level = Pulse.LEVELS[index];
         this.currentLevel = level;
-        this.clock.setBpm(level.bpm);
+        this.clock.setBpm(this._getEffectiveBpm(level.bpm));
         this.clock.reset(0);
         this.platforms = Pulse.createRuntimePlatforms(level);
         this.obstacles.load(level.obstacles);
@@ -449,7 +464,7 @@
         const level = Pulse.LEVELS[this.currentLevelIndex];
         this.currentLevel = level;
 
-        this.clock.setBpm(level.bpm);
+        this.clock.setBpm(this._getEffectiveBpm(level.bpm));
         this.clock.reset(0);
         this.audio.resetMusicSteps();
 
@@ -970,6 +985,15 @@
         return Number.isFinite(val) && val >= 15 ? val : Pulse.CONSTANTS.LEVEL_TIME_LIMIT;
       }
 
+      _getBlinkSpeed() {
+        const val = Number(this.saveData && this.saveData.blinkSpeed);
+        return Number.isFinite(val) && val >= 0.5 && val <= 1.5 ? val : 1.0;
+      }
+
+      _getEffectiveBpm(baseBpm) {
+        return Math.round(baseBpm * this._getBlinkSpeed());
+      }
+
       _updateTimerHud(animateTick) {
         if (!this.dom.hudTimer || !this.dom.hudTimerCard) return;
         const sec = Math.max(0, Math.ceil(this.timeRemaining));
@@ -987,7 +1011,7 @@
       _updateAllHud(animateScore) {
         if (!this.currentLevel) return;
         this.dom.hudLevelName.textContent = this.currentLevel.code;
-        this.dom.hudBpm.textContent = String(this.currentLevel.bpm);
+        this.dom.hudBpm.textContent = String(Math.round(this.clock.bpm));
         this.dom.hudScore.textContent = String(this.score).padStart(5, '0');
         this.dom.hudCombo.textContent = `x${this.combo}`;
         this.dom.hudAccuracy.textContent = `${this._getAccuracyPercent()}%`;
