@@ -27,6 +27,10 @@
               <span class="core-dot active"></span>
             </div>
           </div>
+          <div id="hudTimerCard" class="hud-card timer-card" title="Level Time Remaining">
+            <span class="hud-label">TIME</span>
+            <span id="hudTimer" class="hud-value mono timer-value">60s</span>
+          </div>
           <div id="hudCheckpointBadge" class="hud-card checkpoint-pill hidden">
             <span class="cp-dot"></span>
             <span>CHECKPOINT LOCKED</span>
@@ -307,8 +311,8 @@
       <!-- GAME OVER SCREEN OVERLAY -->
       <section id="screenGameOver" class="overlay-screen" role="dialog" aria-label="Game Over Screen">
         <div class="panel result-panel danger-panel">
-          <div class="brand-badge danger">SIGNAL LOST</div>
-          <h2>GAME OVER</h2>
+          <div id="gameOverBadge" class="brand-badge danger">SIGNAL LOST</div>
+          <h2 id="gameOverTitle">GAME OVER</h2>
           <p id="gameOverReason" class="muted-note">All energy cores depleted. Re-sync and try again!</p>
 
           <div class="stats-grid">

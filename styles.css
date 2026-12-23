@@ -160,6 +160,57 @@ body {
   gap: 3px;
 }
 
+/* 60-Second Countdown Timer */
+.timer-card {
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 68px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.timer-value {
+  font-size: 1rem;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(0, 245, 255, 0.55);
+}
+
+.timer-card.warning {
+  border-color: rgba(255, 59, 127, 0.85);
+  background: rgba(42, 8, 24, 0.88);
+  box-shadow: 0 0 18px rgba(255, 59, 127, 0.45), inset 0 0 10px rgba(255, 59, 127, 0.22);
+  animation: timerDangerPulse 0.75s ease-in-out infinite;
+}
+
+.timer-card.warning .hud-label {
+  color: #ff9ec0;
+}
+
+.timer-card.warning .timer-value {
+  color: var(--danger);
+  text-shadow: 0 0 12px rgba(255, 59, 127, 0.9);
+}
+
+.timer-tick {
+  animation: timerTickPop 0.22s ease-out;
+}
+
+@keyframes timerDangerPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 14px rgba(255, 59, 127, 0.4), inset 0 0 8px rgba(255, 59, 127, 0.2);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 24px rgba(255, 59, 127, 0.75), inset 0 0 14px rgba(255, 59, 127, 0.35);
+  }
+}
+
+@keyframes timerTickPop {
+  0% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
 .cores-list {
   display: flex;
   gap: 6px;

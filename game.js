@@ -1,6 +1,5 @@
-js / audio.jsjs / audio.js(function (global) {
-  js / audio.jsjs / audio.js(function (global) {
-    'use strict';
+(function (global) {
+  'use strict';
 
     const Pulse = (global.Pulse = global.Pulse || {});
 
@@ -31,8 +30,12 @@ js / audio.jsjs / audio.js(function (global) {
         this.timedLandings = 0;
         this.checkpointReached = false;
         this.levelTime = 0;
+        this.timeRemaining = C.LEVEL_TIME_LIMIT;
+        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        this.isTimeUp = false;
         this.lastScoredPlatformId = null;
         this.pendingRespawn = false;
+        this.accumulator = 0;
 
         // Visual effects state
         this.shakeTime = 0;
@@ -109,6 +112,8 @@ js / audio.jsjs / audio.js(function (global) {
           hud: $('hud'),
           hudLevelName: $('hudLevelName'),
           hudCores: $('hudCores'),
+          hudTimerCard: $('hudTimerCard'),
+          hudTimer: $('hudTimer'),
           hudCheckpointBadge: $('hudCheckpointBadge'),
           hudBpm: $('hudBpm'),
           hudBeatOrb: $('hudBeatOrb'),
@@ -156,6 +161,9 @@ js / audio.jsjs / audio.js(function (global) {
           goAccuracy: $('goAccuracy'),
           goMaxCombo: $('goMaxCombo'),
           goBeats: $('goBeats'),
+          gameOverBadge: $('gameOverBadge'),
+          gameOverTitle: $('gameOverTitle'),
+          gameOverReason: $('gameOverReason'),
           btnGoContinue: $('btnGoContinue'),
         };
 
@@ -441,8 +449,12 @@ js / audio.jsjs / audio.js(function (global) {
         this.timedLandings = 0;
         this.checkpointReached = false;
         this.levelTime = 0;
+        this.timeRemaining = C.LEVEL_TIME_LIMIT;
+        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        this.isTimeUp = false;
         this.lastScoredPlatformId = null;
         this.pendingRespawn = false;
+        this.accumulator = 0;
 
         this.player.spawn(level.spawn.x, level.spawn.y);
         this.player.invulnTimer = 0;
@@ -458,7 +470,11 @@ js / audio.jsjs / audio.js(function (global) {
         const C = Pulse.CONSTANTS;
         this.cores = C.STARTING_CORES;
         this.combo = 1;
+        this.timeRemaining = C.LEVEL_TIME_LIMIT;
+        this.lastDisplayedSecond = C.LEVEL_TIME_LIMIT;
+        this.isTimeUp = false;
         this.pendingRespawn = false;
+        this.accumulator = 0;
         this.clock.reset(0);
         this.audio.resetMusicSteps();
         this.obstacles.load(this.currentLevel.obstacles);
@@ -517,6 +533,7 @@ js / audio.jsjs / audio.js(function (global) {
           this._syncPlatformsWithClock(true);
           this.obstacles.update(this.clock);
           this.renderer.updateBackground(frameDt, C.WIDTH * 0.5);
+          this._updateSmoothVisuals(frameDt);
         }
 
         const shakeOffset = this._getShakeOffset();
@@ -544,6 +561,20 @@ js / audio.jsjs / audio.js(function (global) {
 
         if (!this.player.isDead) {
           this.levelTime += dt;
+        }
+
+        // 0. Advance 60-second level countdown timer (only while actively playing)
+        if (!this.isTimeUp) {
+          this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+          const displaySec = Math.ceil(this.timeRemaining);
+          if (displaySec !== this.lastDisplayedSecond) {
+            this.lastDisplayedSecond = displaySec;
+            this._updateTimerHud(displaySec <= 10 && displaySec > 0);
+          }
+          if (this.timeRemaining <= 0) {
+            this._triggerTimeUp();
+            return;
+          }
         }
 
         // 1. Advance central BeatClock
@@ -819,8 +850,27 @@ js / audio.jsjs / audio.js(function (global) {
         this.setState('victory');
       }
 
-      _showGameOver() {
+      _triggerTimeUp() {
+        if (this.isTimeUp) return;
+        this.isTimeUp = true;
+        this._clearInputs();
+        this.audio.playGameOver();
+        this._triggerScreenShake(0.28, 8);
+        this._updateTimerHud(false);
+        this._showGameOver('timeup');
+      }
+
+      _showGameOver(reason = 'cores') {
         const acc = this._getAccuracyPercent();
+        if (reason === 'timeup') {
+          this.dom.gameOverBadge.textContent = 'TIME EXPIRED';
+          this.dom.gameOverTitle.textContent = 'TIME UP!';
+          this.dom.gameOverReason.textContent = '60-second timer reached 0. Re-sync and try again!';
+        } else {
+          this.dom.gameOverBadge.textContent = 'SIGNAL LOST';
+          this.dom.gameOverTitle.textContent = 'GAME OVER';
+          this.dom.gameOverReason.textContent = 'All energy cores depleted. Re-sync and try again!';
+        }
         this.dom.goScore.textContent = String(this.score);
         this.dom.goAccuracy.textContent = `${acc}%`;
         this.dom.goMaxCombo.textContent = `x${this.maxCombo}`;
@@ -897,6 +947,20 @@ js / audio.jsjs / audio.js(function (global) {
         }
       }
 
+      _updateTimerHud(animateTick) {
+        if (!this.dom.hudTimer || !this.dom.hudTimerCard) return;
+        const sec = Math.max(0, Math.ceil(this.timeRemaining));
+        this.dom.hudTimer.textContent = `${sec}s`;
+        const isWarning = sec <= 10 && sec > 0;
+        this.dom.hudTimerCard.classList.toggle('warning', isWarning);
+
+        if (animateTick) {
+          this.dom.hudTimer.classList.remove('timer-tick');
+          void this.dom.hudTimer.offsetWidth;
+          this.dom.hudTimer.classList.add('timer-tick');
+        }
+      }
+
       _updateAllHud(animateScore) {
         if (!this.currentLevel) return;
         this.dom.hudLevelName.textContent = this.currentLevel.code;
@@ -905,6 +969,7 @@ js / audio.jsjs / audio.js(function (global) {
         this.dom.hudCombo.textContent = `x${this.combo}`;
         this.dom.hudAccuracy.textContent = `${this._getAccuracyPercent()}%`;
         this.dom.hudCheckpointBadge.classList.toggle('hidden', !this.checkpointReached);
+        this._updateTimerHud(false);
 
         const coreEls = this.dom.hudCores.children;
         for (let i = 0; i < coreEls.length; i++) {

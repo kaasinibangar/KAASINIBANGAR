@@ -26,6 +26,7 @@
 
     // Gameplay rules
     STARTING_CORES: 3,
+    LEVEL_TIME_LIMIT: 60,
     MAX_COMBO: 8,
     RESPAWN_INVULN: 0.9,
 
